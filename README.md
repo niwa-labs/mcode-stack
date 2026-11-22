@@ -6,7 +6,7 @@
 
 Place `mcode-stack`, `niwa`, `plugins` and `pstack` next to each other for the local development setup. Run `bun install` in that order starting with `niwa`, then `plugins`, `pstack` and `mcode-stack`. The workspace resolves the Niwa dependencies through sibling links.
 
-The public entry exports `mcodeStack(options)`, the `PR_REVIEW` catalog identity, the `ReviewRoles`, `ReviewInput` and `ReviewResult` schemas and their TypeScript types, and the `Lens` names. Install the plugin before `workflow`, with the host's sessions and requests available. Put the configured harness ids in the workflow module's harness list. For example, in a host that also loads pstack:
+The public entry exports `mcodeStack(options)`, the `PR_REVIEW` catalog identity, the `ReviewRoles`, `ReviewInput` and `ReviewResult` schemas and their TypeScript types, and the `Lens` names. Install the plugin before `workflow`, with the host's sessions and requests available. Include the configured harness ids in the host's session registry. For example, in a host that also loads pstack:
 
 ```ts
 import { defaultComposition } from "@niwa-labs/niwa";
@@ -14,7 +14,7 @@ import { addressingOf, pstack } from "@niwa-labs/pstack";
 import { mcodeStack } from "@niwa-labs/mcode-stack";
 
 // Use the home, forge options, pstack roles and harness bindings of your host.
-// The example's claude-review, claude-contracts and claude-verify are configured Claude SDK installation ids.
+// The example uses configured Pi installations named pi-review, pi-contracts and pi-verify.
 const base = defaultComposition({
   home,
   harnesses,
@@ -26,16 +26,16 @@ export default [
   ...pstack({ bind: addressingOf(base), forge, roles: pstackRoles }),
   mcodeStack({
     roles: {
-      reviewer: { harness: "claude-review" },
-      verifier: { harness: "claude-verify" },
-      lenses: { contracts: { harness: "claude-contracts" } },
+      reviewer: { harness: "pi-review" },
+      verifier: { harness: "pi-verify" },
+      lenses: { contracts: { harness: "pi-contracts" } },
     },
   }),
   ...base.filter(({ name }) => name === "workflow"),
 ];
 ```
 
-Each seat can set a supported `model` and `effort`. Specialist overrides select a harness independently of the default reviewer and the verifier. The verifier always works in a fresh session. The review uses Niwa's Niwa-only tool policy for every seat. Choose harness installations that advertise `control.tools.niwaOnly`, such as Claude SDK. An unsupported role contributes a coverage gap before its session can start.
+Each seat can set a supported `model` and `effort`. Specialist overrides select a harness independently of the default reviewer and the verifier. The verifier always works in a fresh session. The review uses Niwa's Niwa-only tool policy for every seat. Choose harness installations that advertise `control.tools.niwaOnly`, such as Pi or Claude SDK. An unsupported role contributes a coverage gap before its session can start. Claude SDK receives one short readiness turn to name the session before the review payload is sent once as a structured question.
 
 Find the workflow with `workflow.list` using `builtin.plugin === "mcode-stack"` and `builtin.name === "pr-review"`. Start it with `workflow.start` using the returned `id` and `args`:
 

@@ -149,15 +149,16 @@ export async function prepare(input: z.output<typeof ReviewSubject>): Promise<z.
       unavailable.push({ path, reason: "diff-unavailable" });
       continue;
     }
-    diffBytes += patch.length;
-    if (storedBytes + patch.length > MAX_PLAN_BYTES) {
+    // A local diff driver's xfuncname can change the optional hunk heading.
+    const normalized = text.replace(/^(@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@).*$/gm, "$1");
+    const bytes = Buffer.byteLength(normalized);
+    diffBytes += bytes;
+    if (storedBytes + bytes > MAX_PLAN_BYTES) {
       unavailable.push({ path, reason: "diff-budget" });
       continue;
     }
-    storedBytes += patch.length;
-    // A local diff driver's xfuncname can change the optional hunk heading.
-    const normalized = text.replace(/^(@@ -\d+(?:,\d+)? \+\d+(?:,\d+)? @@).*$/gm, "$1");
-    patches.push({ path, ...(oldPath === undefined ? {} : { oldPath }), text: normalized, bytes: patch.length });
+    storedBytes += bytes;
+    patches.push({ path, ...(oldPath === undefined ? {} : { oldPath }), text: normalized, bytes });
   }
   return {
     ok: true,

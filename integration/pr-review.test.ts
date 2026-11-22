@@ -29,7 +29,7 @@ function commit(repo: string, title: string): string {
 
 type Answer = Record<string, unknown>;
 type Respond = (prompt: string) => Answer | Promise<Answer>;
-function scripted(id: string, respond: Respond, niwaOnly = true) {
+function scripted(id: string, respond: Respond, niwaOnly = true, requiresFirstTurn = false) {
   const harness = fakeHarness({ id });
   const original = harness.control.ask.bind(harness.control);
   const control = harness.binding.control;
@@ -38,6 +38,9 @@ function scripted(id: string, respond: Respond, niwaOnly = true) {
   const start = control.start.bind(control);
   control.start = async (opts) => {
     launches.push(opts);
+    if (requiresFirstTurn && !opts.prompt.sections.some(({ tier, text }) => tier === "volatile" && text.length > 0)) {
+      throw new Error("this binding is named on its first turn");
+    }
     return await start(opts);
   };
   harness.control.ask = async (session, opts) => {
@@ -49,7 +52,8 @@ function scripted(id: string, respond: Respond, niwaOnly = true) {
   };
   const originalSide = harness.instance.sides.control;
   if (originalSide === undefined) throw new Error("missing scripted capabilities");
-  const instance = { ...harness.instance, sides: { control: { ...originalSide, tools: { niwaOnly, allow: false } } } };
+  const kind = requiresFirstTurn ? "claude-sdk" as typeof harness.instance.kind : harness.instance.kind;
+  const instance = { ...harness.instance, kind, sides: { control: { ...originalSide, tools: { niwaOnly, allow: false } } } };
   const binding = { ...harness.binding, instance };
   return { ...harness, binding, launches };
 }
@@ -80,6 +84,7 @@ interface HarnessAnswers {
   verifier?: Respond;
   specialist?: Respond;
   unisolatedReviewer?: boolean;
+  firstTurnReviewer?: boolean;
 }
 
 async function fixture(answers: HarnessAnswers, count = 1) {
@@ -107,7 +112,7 @@ async function fixture(answers: HarnessAnswers, count = 1) {
   writeFileSync(join(repo, ".git", "info", "attributes"), "*.ts -diff\n");
   git(repo, "config", "diff.orderFile", "unavailable-order-file");
 
-  const reviewer = scripted("stack-reviewer", answers.reviewer ?? reviewed, !answers.unisolatedReviewer);
+  const reviewer = scripted("stack-reviewer", answers.reviewer ?? reviewed, !answers.unisolatedReviewer, answers.firstTurnReviewer);
   const verifier = scripted("stack-verifier", answers.verifier ?? (() => { throw new Error("unexpected verification"); }));
   const specialist = scripted("stack-contracts", answers.specialist ?? reviewed);
   const deliveries = Object.values(pstackRoles).map(({ harness }) => fakeHarness({ id: harness }).binding);
@@ -170,7 +175,7 @@ async function fixture(answers: HarnessAnswers, count = 1) {
 
 describe("Jiachen local PR review in a Niwa host", () => {
   test("pinned diverged PR passes; both libraries coexist with independent roles", async () => {
-    const made = await fixture({});
+    const made = await fixture({ firstTurnReviewer: true });
     try {
       const { run } = await made.begin();
       const result = await made.finish(run);
@@ -180,6 +185,9 @@ describe("Jiachen local PR review in a Niwa host", () => {
         human: "not_requested", publication: "local_only",
       });
       const prompt = made.reviewer.control.asked[0] ?? "";
+      expect(made.reviewer.control.started[0]).toContain("Acknowledge readiness with READY");
+      expect(made.reviewer.control.started[0]).not.toContain("BASE_REVIEW_NOTES");
+      expect(made.reviewer.control.asked).toHaveLength(1);
       expect(prompt).toContain("BASE_REVIEW_NOTES");
       expect(prompt).toContain("Jiachen");
       expect(prompt).not.toContain("WORKTREE");
@@ -190,6 +198,9 @@ describe("Jiachen local PR review in a Niwa host", () => {
       expect(made.verifier.control.asked).toHaveLength(0);
       expect(await made.client.call(actionName("pstack.roles"), {})).toEqual(pstackRoles);
       expect(made.items.some((item) => item.builtin?.plugin === "pstack" && item.builtin.name === "suite")).toBe(true);
+      const builtin = made.items.find(({ builtin }) => builtin?.plugin === PR_REVIEW.plugin && builtin.name === PR_REVIEW.name);
+      const declaration = await made.client.call(actionName("workflow.get"), { id: builtin?.id }) as { versions: Array<{ uses: string[] }> };
+      expect(declaration.versions.at(-1)?.uses).toContain("submit-answer");
       const shown = await made.client.call(actionName("workflow.inspect"), { run }) as { phases?: Array<{ title: string }> };
       expect(shown.phases?.map(({ title }) => title)).toEqual(waitForPhases);
       expect(git(made.repo, "rev-parse", "HEAD")).toBe(made.base);
