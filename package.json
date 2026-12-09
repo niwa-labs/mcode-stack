@@ -13,6 +13,7 @@
   },
   "devDependencies": {
     "@niwa-labs/core": "*",
+    "@niwa-labs/history": "*",
     "@niwa-labs/mcode-stack": "workspace:*",
     "@niwa-labs/proc": "*",
     "@niwa-labs/pstack": "*",

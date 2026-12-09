@@ -6,6 +6,7 @@
       "name": "mcode-stack-workspace",
       "devDependencies": {
         "@niwa-labs/core": "*",
+        "@niwa-labs/history": "*",
         "@niwa-labs/mcode-stack": "workspace:*",
         "@niwa-labs/proc": "*",
         "@niwa-labs/pstack": "*",
@@ -63,6 +64,8 @@
   },
   "packages": {
     "@niwa-labs/core": ["@niwa-labs/core@link:../niwa/packages/core", {}],
+
+    "@niwa-labs/history": ["@niwa-labs/history@link:../niwa/packages/history", {}],
 
     "@niwa-labs/mcode-stack": ["@niwa-labs/mcode-stack@workspace:packages/mcode-stack"],
 

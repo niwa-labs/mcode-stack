@@ -1,3 +1,4 @@
+import { history } from "@niwa-labs/history";
 import { createNiwa, git, workflow } from "@niwa-labs/testing";
 import { addressingOf, pstack } from "@niwa-labs/pstack";
 import { boxRules, proc } from "@niwa-labs/proc";
@@ -20,6 +21,7 @@ export function makeHost(home: string, stack: readonly Parameters<ReturnType<typ
     git({ cleanup: false }),
     proc(),
     boxRules(),
+    history({ harnesses: [] }),
     ...pstack({ bind: addressingOf(stack), forge: { servers: [] }, roles: pstackRoles }),
     mcodeStack({ roles }),
     workflow({ harnesses }),
