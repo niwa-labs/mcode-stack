@@ -201,8 +201,18 @@ describe("Jiachen local PR review in a Niwa host", () => {
       const builtin = made.items.find(({ builtin }) => builtin?.plugin === PR_REVIEW.plugin && builtin.name === PR_REVIEW.name);
       const declaration = await made.client.call(actionName("workflow.get"), { id: builtin?.id }) as { versions: Array<{ uses: string[] }> };
       expect(declaration.versions.at(-1)?.uses).toContain("submit-answer");
-      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as { phases?: Array<{ title: string }> };
+      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
+        phases?: Array<{ title: string; steps?: Array<{ key: string }> }>;
+      };
       expect(shown.phases?.map(({ title }) => title)).toEqual(waitForPhases);
+      expect(shown.phases?.flatMap((phase) => phase.steps ?? []).map(({ key }) => key)).toEqual([
+        "label:prepare",
+        "label:roles",
+        "label:harnesses",
+        "p1.general.@general-1.label:start",
+        "p1.general.@general-1.label:first-pass",
+        "p1.general.@general-1.label:close",
+      ]);
       expect(git(made.repo, "rev-parse", "HEAD")).toBe(made.base);
     } finally { await made.close(); }
   }, 40_000);
@@ -248,6 +258,14 @@ describe("Jiachen local PR review in a Niwa host", () => {
         findings: [{ verification: { status: "confirmed" } }],
       });
       expect(made.verifier.control.asked).toHaveLength(2);
+      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
+        phases?: Array<{ steps?: Array<{ label: string; branch?: string }> }>;
+      };
+      expect(
+        shown.phases?.flatMap((phase) => phase.steps ?? []).some(
+          (step) => step.branch === "p2.general-1.@verify-general-1-1" && step.label === "source-pass",
+        ),
+      ).toBe(true);
     } finally { await made.close(); }
   }, 40_000);
 
@@ -270,6 +288,10 @@ describe("Jiachen local PR review in a Niwa host", () => {
         verdict: "needs_human", exitCode: 11, human: "defer", publication: "local_only", blocking: [],
         coverage: { complete: false, gaps: [{ stage: "review", paths: ["app.ts"] }, { stage: "verify", findingIds: ["general-1-1"] }] },
       });
+      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
+        phases?: Array<{ steps?: Array<{ key: string }> }>;
+      };
+      expect(shown.phases?.flatMap((phase) => phase.steps ?? []).some((step) => step.key === "label:decision")).toBe(true);
     } finally { await made.close(); }
   }, 40_000);
 
