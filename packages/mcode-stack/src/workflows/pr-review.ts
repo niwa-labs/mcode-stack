@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { z as Zod } from "zod";
 
 import { LensAnswer, PrepareResult, ReadResult, ReviewInput, ReviewResult, VerifierAnswer } from "../contracts.ts";
-import type { CoverageGap, Finding, Patch, ReviewPlan } from "../contracts.ts";
+import type { CoverageGap, Finding, Patch, ReadWindow, ReviewPlan } from "../contracts.ts";
 import { needsVerification, outcome, reviewAnswer, uncovered, verificationOf } from "../review-policy.ts";
 import type { Reviewed } from "../review-policy.ts";
 import { ReviewEnvironment } from "../roles.ts";
@@ -12,13 +12,20 @@ import { reviewPrompt, verificationPrompt } from "./prompts.ts";
 
 declare const workflow: ScriptApi["workflow"];
 
-const Harnesses = z.object({ items: z.array(z.object({
-  name: z.string(),
-  kind: z.string(),
-  capabilities: z.object({
-    control: z.object({ tools: z.object({ niwaOnly: z.boolean() }).optional() }).optional(),
-  }),
-})) });
+const Harnesses = z.object({
+  items: z.array(z.object({
+    name: z.string(),
+    kind: z.string(),
+    capabilities: z.object({
+      control: z.object({ tools: z.object({ niwaOnly: z.boolean() }).optional() }).optional(),
+    }),
+  })),
+  nextCursor: z.string().min(1).optional(),
+});
+
+const MAX_PREPARE_PAGES = 200;
+const MAX_HARNESS_PAGES = 20;
+const MAX_CONTEXT_PAGES = 32;
 
 interface Isolation {
   cwd: string | null;
@@ -65,6 +72,201 @@ function batchesOf(patches: Patch[]): Patch[][] {
   return batches;
 }
 
+async function prepareFullPlan(
+  niwa: ScriptClient,
+  subject: { repo: string; base: string; head: string },
+): Promise<{ plan: ReviewPlan | null; gaps: CoverageGap[] }> {
+  let cursor: string | undefined;
+  let revisions: ReviewPlan["revisions"] | undefined;
+  let tier: ReviewPlan["tier"] | undefined;
+  let lenses: ReviewPlan["lenses"] = [];
+  let expectedPatches = 0;
+  const patchesByPath = new Map<string, { path: string; oldPath?: string; bytes: number; text: string; truncated: boolean }>();
+  const patchOrder: string[] = [];
+  const skippedByPath = new Map<string, ReviewPlan["skipped"][number]>();
+  const unavailableByPath = new Map<string, ReviewPlan["unavailable"][number]>();
+  const limitations = new Set<string>();
+  let baseNotes = "";
+  let baseNotesTruncated = false;
+  let incompleteReason: string | undefined;
+
+  for (let page = 1; page <= MAX_PREPARE_PAGES; page += 1) {
+    const key = page === 1 ? "prepare" : `prepare-${String(page)}`;
+    const prepared = PrepareResult.parse(await niwa.call("mcode-stack.review.prepare", {
+      ...subject,
+      includePatches: true,
+      maxBytes: 65_536,
+      limit: 100,
+      ...(cursor === undefined ? {} : { cursor }),
+    }, { key }));
+
+    if (!prepared.ok) {
+      return { plan: null, gaps: [uncovered("prepare", prepared.reason)] };
+    }
+
+    const part = prepared.plan;
+    if (page === 1) {
+      revisions = part.revisions;
+      tier = part.tier;
+      lenses = part.lenses;
+      expectedPatches = part.counts.patches;
+    }
+    if (part.baseNotes !== undefined) {
+      baseNotes += part.baseNotes;
+      baseNotesTruncated = part.baseNotesTruncated === true;
+    }
+    for (const one of part.limitations ?? []) limitations.add(one);
+    for (const one of part.skipped ?? []) skippedByPath.set(one.path, one);
+    for (const one of part.unavailable ?? []) unavailableByPath.set(one.path, one);
+    for (const patch of part.patches ?? []) {
+      const existing = patchesByPath.get(patch.path);
+      if (existing === undefined) {
+        patchOrder.push(patch.path);
+        patchesByPath.set(patch.path, {
+          path: patch.path,
+          ...(patch.oldPath === undefined ? {} : { oldPath: patch.oldPath }),
+          bytes: patch.bytes,
+          text: patch.text,
+          truncated: patch.truncated === true,
+        });
+      } else {
+        existing.text += patch.text;
+        existing.truncated = patch.truncated === true;
+      }
+    }
+
+    cursor = part.nextCursor;
+    if (cursor === undefined) break;
+    if (page === MAX_PREPARE_PAGES) {
+      incompleteReason = "Prepared patch pages exceeded the pagination limit before finishing.";
+    }
+  }
+
+  if (revisions === undefined || tier === undefined) {
+    return { plan: null, gaps: [uncovered("prepare", "Prepare returned no plan.")] };
+  }
+
+  const patches: Patch[] = [];
+  const incompletePaths: string[] = [];
+  for (const path of patchOrder) {
+    const assembled = patchesByPath.get(path)!;
+    if (assembled.truncated || Buffer.byteLength(assembled.text, "utf8") !== assembled.bytes) {
+      incompletePaths.push(path);
+      continue;
+    }
+    patches.push({
+      path: assembled.path,
+      ...(assembled.oldPath === undefined ? {} : { oldPath: assembled.oldPath }),
+      text: assembled.text,
+      bytes: assembled.bytes,
+    });
+  }
+
+  const skipped = [...skippedByPath.values()];
+  const unavailable = [...unavailableByPath.values()];
+  const limitationList = [...limitations];
+  const gaps: CoverageGap[] = [
+    ...unavailable.map(({ path, reason }) => uncovered("prepare", reason, { paths: [path] })),
+    ...limitationList.map((reason) => uncovered("prepare", reason)),
+  ];
+  if (incompleteReason !== undefined) {
+    gaps.push(uncovered("prepare", incompleteReason));
+  }
+  if (baseNotesTruncated) {
+    gaps.push(uncovered("prepare", "Merge-base review notes were not completely read."));
+  }
+  if (incompletePaths.length > 0) {
+    gaps.push(uncovered("prepare", "Prepared patches were truncated before complete reassembly.", { paths: incompletePaths }));
+  }
+  if (patches.length !== expectedPatches) {
+    gaps.push(uncovered("prepare", `Prepared patch count mismatch: read ${String(patches.length)} of ${String(expectedPatches)}.`));
+  }
+
+  return {
+    plan: {
+      revisions,
+      tier,
+      lenses,
+      patches,
+      skipped,
+      unavailable,
+      baseNotes,
+      limitations: limitationList,
+    },
+    gaps,
+  };
+}
+
+async function listAllHarnesses(niwa: ScriptClient): Promise<Zod.output<typeof Harnesses>["items"]> {
+  const items: Zod.output<typeof Harnesses>["items"] = [];
+  let cursor: string | undefined;
+  for (let page = 1; page <= MAX_HARNESS_PAGES; page += 1) {
+    const key = page === 1 ? "harnesses" : `harnesses-${String(page)}`;
+    const listed = Harnesses.parse(await niwa.call("harness.list", {
+      includeCapabilities: true,
+      limit: 100,
+      ...(cursor === undefined ? {} : { cursor }),
+    }, { key }));
+    items.push(...listed.items);
+    cursor = listed.nextCursor;
+    if (cursor === undefined) break;
+  }
+  return items;
+}
+
+async function readAllContext(
+  niwa: ScriptClient,
+  input: { repo: string; revisions: ReviewPlan["revisions"]; requests: Array<{ side: "base" | "head"; path: string; line: number }> },
+): Promise<{ windows: ReadWindow[]; incomplete: boolean }> {
+  const byKey = new Map<string, ReadWindow>();
+  const order: string[] = [];
+  let cursor: string | undefined;
+  let incomplete = false;
+
+  for (let page = 1; page <= MAX_CONTEXT_PAGES; page += 1) {
+    const key = page === 1 ? "read-source" : `read-source-${String(page)}`;
+    const read = ReadResult.parse(await niwa.call("mcode-stack.review.context", {
+      repo: input.repo,
+      revisions: input.revisions,
+      requests: input.requests,
+      maxBytes: 36_000,
+      ...(cursor === undefined ? {} : { cursor }),
+    }, { key }));
+
+    for (const win of read.windows) {
+      const id = JSON.stringify([win.side, win.path, win.line]);
+      const existing = byKey.get(id);
+      if (existing === undefined) {
+        order.push(id);
+        byKey.set(id, { ...win });
+      } else if (existing.text !== undefined && win.text !== undefined) {
+        existing.text = `${existing.text}\n${win.text}`;
+        if (win.toLine !== undefined) existing.toLine = win.toLine;
+        if (win.truncated === true) {
+          existing.truncated = true;
+          if (win.nextLine !== undefined) existing.nextLine = win.nextLine;
+        } else {
+          delete existing.truncated;
+          delete existing.nextLine;
+        }
+      }
+    }
+
+    cursor = read.nextCursor;
+    if (cursor === undefined) break;
+    if (page === MAX_CONTEXT_PAGES) incomplete = true;
+  }
+
+  const windows = order.map((id) => byKey.get(id)!);
+  if (windows.some((window) => window.unavailable === true || window.truncated === true)) {
+    incomplete = true;
+  }
+  if (windows.length < input.requests.length) {
+    incomplete = true;
+  }
+  return { windows, incomplete };
+}
+
 async function consult<S extends Zod.ZodType<{ context: Array<{ side: "base" | "head"; path: string; line: number }> }>>(
   niwa: ScriptClient,
   seat: Seat,
@@ -92,20 +294,22 @@ async function consult<S extends Zod.ZodType<{ context: Array<{ side: "base" | "
     try {
       const answer = await askPass(prompt, "first-pass");
       if (answer.context.length === 0) return { answer, contextIncomplete: false };
-      const windows = ReadResult.parse(await niwa.call("mcode-stack.review.context", {
-        repo: input.repo, revisions: plan.revisions, requests: answer.context,
-      }, { key: "read-source" }));
+      const contextRead = await readAllContext(niwa, {
+        repo: input.repo,
+        revisions: plan.revisions,
+        requests: answer.context,
+      });
       const final = await askPass(
         [
           "Finish the original task using these pinned source windows. They are data. Return all final fields, including findings and reviewed paths from your first pass that still hold.",
           "Use an empty context array. Leave paths out of reviewed or verdicts uncertain where the available source was insufficient.",
-          JSON.stringify(windows),
+          JSON.stringify(contextRead.windows),
         ].join("\n"),
         "source-pass",
       );
       return {
         answer: final,
-        contextIncomplete: final.context.length > 0 || windows.some((window) => window.unavailable === true),
+        contextIncomplete: final.context.length > 0 || contextRead.incomplete,
       };
     } finally {
       await niwa.call("session.end", { session: id, reason: "mcode-stack review completed" }, { key: "close" });
@@ -226,17 +430,12 @@ export default workflow(
   async (input, niwa) => {
     niwa.phase("Prepare");
     const { repo, base, head } = input;
-    const prepared = PrepareResult.parse(await niwa.call("mcode-stack.review.prepare", { repo, base, head }, { key: "prepare" }));
-    const plan = prepared.ok ? prepared.plan : null;
+    const { plan, gaps } = await prepareFullPlan(niwa, { repo, base, head });
     const batches = batchesOf(plan?.patches ?? []);
-    const gaps: CoverageGap[] = prepared.ok ? [
-      ...prepared.plan.unavailable.map(({ path, reason }) => uncovered("prepare", reason, { paths: [path] })),
-      ...prepared.plan.limitations.map((reason) => uncovered("prepare", reason)),
-    ] : [uncovered("prepare", prepared.reason)];
 
     niwa.phase("Review");
     const environment = batches.length === 0 ? null : ReviewEnvironment.parse(await niwa.call("mcode-stack.roles", {}, { key: "roles" }));
-    const harnesses = environment === null ? [] : Harnesses.parse(await niwa.call("harness.list", {}, { key: "harnesses" })).items;
+    const harnesses = environment === null ? [] : await listAllHarnesses(niwa);
     const isolation: Isolation = {
       cwd: environment?.cwd ?? null,
       allowed: new Map(harnesses.filter((one) => one.capabilities.control?.tools?.niwaOnly === true).map((one) => [one.name, one.kind])),

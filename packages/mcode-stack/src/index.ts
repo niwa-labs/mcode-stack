@@ -7,7 +7,7 @@ import { BUILTIN_WORKFLOW, plugin } from "@niwa-labs/plugin";
 import type { Plugin } from "@niwa-labs/plugin";
 import { z } from "zod";
 
-import { PrepareResult, ReadInput, ReadResult, ReviewSubject } from "./contracts.ts";
+import { PrepareInput, PrepareResult, ReadInput, ReadResult } from "./contracts.ts";
 import { prepare, readContext } from "./review-git.ts";
 import { ReviewEnvironment, ReviewRoles } from "./roles.ts";
 
@@ -22,20 +22,22 @@ export interface McodeStackOptions {
 }
 
 const rolesOf = actionRef("mcode-stack.roles", {
-  description: "Read the review seats and the host-owned empty launch directory.",
+  description: "Read configured PR review role seats and the host's empty neutral launch directory.",
   input: z.strictObject({}),
   output: ReviewEnvironment,
 });
 
 const prepareReview = actionRef("mcode-stack.review.prepare", {
-  description: "Pin local Git commits and prepare bounded patches from their merge base.",
-  input: ReviewSubject,
+  description:
+    "Pin local Git base/head commits and compute PR review tier, lenses, and changed file plan. Omits patch text by default (limit 10 paths); pass includePatches or path.",
+  input: PrepareInput,
   output: PrepareResult,
   target: (input) => input.repo,
 });
 
 const readSource = actionRef("mcode-stack.review.context", {
-  description: "Read bounded source windows from the pinned Git blobs of a review.",
+  description:
+    "Read bounded source line windows from pinned Git base/head blobs for up to 6 file locations (default 4 KiB total; max 36000 bytes).",
   input: ReadInput,
   output: ReadResult,
   target: (input) => input.repo,
@@ -75,5 +77,5 @@ export function mcodeStack(options: McodeStackOptions): Plugin {
       description: "Review a local Git pull request with Jiachen's lenses",
       file: fileURLToPath(new URL("./workflows/pr-review.ts", import.meta.url)),
     });
-  });
+  }, { summary: "Local Git PR review patches and context" });
 }

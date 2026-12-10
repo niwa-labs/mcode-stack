@@ -131,7 +131,7 @@ async function fixture(answers: HarnessAnswers, count = 1) {
     let builtin: { id: string; version: string; builtin: typeof PR_REVIEW } | undefined;
     let items: Array<{ id: string; version: string; builtin?: typeof PR_REVIEW | { plugin: "pstack"; name: string } }> = [];
     await eventually(async () => {
-      ({ items } = await client.call(list, {}) as { items: typeof items });
+      ({ items } = await client.call(list, { limit: 100 }) as { items: typeof items });
       const found = items.find(({ builtin }) => builtin?.plugin === PR_REVIEW.plugin && builtin.name === PR_REVIEW.name);
       if (found?.builtin?.plugin === PR_REVIEW.plugin) builtin = { ...found, builtin: PR_REVIEW };
       return builtin !== undefined && items.some((item) => item.builtin?.plugin === "pstack");
@@ -201,11 +201,11 @@ describe("Jiachen local PR review in a Niwa host", () => {
       const builtin = made.items.find(({ builtin }) => builtin?.plugin === PR_REVIEW.plugin && builtin.name === PR_REVIEW.name);
       const declaration = await made.client.call(actionName("workflow.get"), { id: builtin?.id }) as { versions: Array<{ uses: string[] }> };
       expect(declaration.versions.at(-1)?.uses).toContain("submit-answer");
-      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
-        phases?: Array<{ title: string; steps?: Array<{ key: string }> }>;
+      const shown = await made.client.call(actionName("workflow.inspect"), { run, limit: 100 }) as {
+        phases?: Array<{ title: string; stepKeys?: string[] }>;
       };
       expect(shown.phases?.map(({ title }) => title)).toEqual(waitForPhases);
-      expect(shown.phases?.flatMap((phase) => phase.steps ?? []).map(({ key }) => key)).toEqual([
+      expect(shown.phases?.flatMap((phase) => phase.stepKeys ?? [])).toEqual([
         "label:prepare",
         "label:roles",
         "label:harnesses",
@@ -258,11 +258,11 @@ describe("Jiachen local PR review in a Niwa host", () => {
         findings: [{ verification: { status: "confirmed" } }],
       });
       expect(made.verifier.control.asked).toHaveLength(2);
-      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
-        phases?: Array<{ steps?: Array<{ label: string; branch?: string }> }>;
+      const shown = await made.client.call(actionName("workflow.inspect"), { run, limit: 100 }) as {
+        steps?: Array<{ label: string; branch?: string }>;
       };
       expect(
-        shown.phases?.flatMap((phase) => phase.steps ?? []).some(
+        shown.steps?.some(
           (step) => step.branch === "p2.general-1.@verify-general-1-1" && step.label === "source-pass",
         ),
       ).toBe(true);
@@ -288,10 +288,10 @@ describe("Jiachen local PR review in a Niwa host", () => {
         verdict: "needs_human", exitCode: 11, human: "defer", publication: "local_only", blocking: [],
         coverage: { complete: false, gaps: [{ stage: "review", paths: ["app.ts"] }, { stage: "verify", findingIds: ["general-1-1"] }] },
       });
-      const shown = await made.client.call(actionName("workflow.inspect"), { run }) as {
-        phases?: Array<{ steps?: Array<{ key: string }> }>;
+      const shown = await made.client.call(actionName("workflow.inspect"), { run, limit: 100 }) as {
+        steps?: Array<{ key: string }>;
       };
-      expect(shown.phases?.flatMap((phase) => phase.steps ?? []).some((step) => step.key === "label:decision")).toBe(true);
+      expect(shown.steps?.some((step) => step.key === "label:decision")).toBe(true);
     } finally { await made.close(); }
   }, 40_000);
 
