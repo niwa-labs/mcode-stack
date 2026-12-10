@@ -308,6 +308,40 @@ describe("Jiachen local PR review in a Niwa host", () => {
     } finally { await made.close(); }
   }, 40_000);
 
+  test("duplicate context requests are deduplicated without doubling window text or creating false coverage gaps", async () => {
+    let seenWindows: Array<{ side: string; path: string; line: number; text?: string }> = [];
+    const made = await fixture({
+      reviewer: (prompt) => ({ ...reviewed(prompt), findings: [material] }),
+      verifier: (prompt) => {
+        if (prompt.startsWith("Finish the original task")) {
+          seenWindows = payload<typeof seenWindows>(prompt);
+          return { results: [{ id: "general-1-1", status: "confirmed", reason: "app.ts:1 renames the key used by settings.ts:2", severity: "P1" }], context: [] };
+        }
+        return {
+          results: [],
+          context: [
+            { side: "head", path: "settings.ts", line: 2 },
+            { side: "head", path: "settings.ts", line: 2 },
+          ],
+        };
+      },
+    });
+    try {
+      const { run } = await made.begin();
+      const result = await made.finish(run);
+      expect(result).toMatchObject({
+        verdict: "request_changes",
+        exitCode: 10,
+        blocking: ["general-1-1"],
+        coverage: { complete: true, gaps: [] },
+        findings: [{ verification: { status: "confirmed" } }],
+      });
+      expect(seenWindows).toHaveLength(1);
+      expect(seenWindows[0]?.path).toBe("settings.ts");
+      expect(seenWindows[0]?.text?.match(/export const readKey/g)).toHaveLength(1);
+    } finally { await made.close(); }
+  }, 40_000);
+
   test("a harness without native tool isolation is refused before a session starts", async () => {
     const made = await fixture({ unisolatedReviewer: true });
     try {

@@ -218,6 +218,16 @@ async function readAllContext(
   niwa: ScriptClient,
   input: { repo: string; revisions: ReviewPlan["revisions"]; requests: Array<{ side: "base" | "head"; path: string; line: number }> },
 ): Promise<{ windows: ReadWindow[]; incomplete: boolean }> {
+  const deduped: Array<{ side: "base" | "head"; path: string; line: number }> = [];
+  const seenRequests = new Set<string>();
+  for (const req of input.requests) {
+    const id = JSON.stringify([req.side, req.path, req.line]);
+    if (seenRequests.has(id)) continue;
+    seenRequests.add(id);
+    deduped.push(req);
+  }
+  if (deduped.length === 0) return { windows: [], incomplete: false };
+
   const byKey = new Map<string, ReadWindow>();
   const order: string[] = [];
   let cursor: string | undefined;
@@ -228,7 +238,7 @@ async function readAllContext(
     const read = ReadResult.parse(await niwa.call("mcode-stack.review.context", {
       repo: input.repo,
       revisions: input.revisions,
-      requests: input.requests,
+      requests: deduped,
       maxBytes: 36_000,
       ...(cursor === undefined ? {} : { cursor }),
     }, { key }));
@@ -239,7 +249,7 @@ async function readAllContext(
       if (existing === undefined) {
         order.push(id);
         byKey.set(id, { ...win });
-      } else if (existing.text !== undefined && win.text !== undefined) {
+      } else if (existing.truncated === true && existing.text !== undefined && win.text !== undefined) {
         existing.text = `${existing.text}\n${win.text}`;
         if (win.toLine !== undefined) existing.toLine = win.toLine;
         if (win.truncated === true) {
@@ -261,7 +271,7 @@ async function readAllContext(
   if (windows.some((window) => window.unavailable === true || window.truncated === true)) {
     incomplete = true;
   }
-  if (windows.length < input.requests.length) {
+  if (windows.length < deduped.length) {
     incomplete = true;
   }
   return { windows, incomplete };
