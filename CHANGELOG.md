@@ -2,20 +2,10 @@
 
 ## Unreleased
 
-- Export `@niwa-labs/mcode-stack/surface` and `@niwa-labs/mcode-stack/ui`,
-  offering the `mcode-stack.reviews` `SURFACE_SOURCE` and `GLANCE_SLICE`
-  with parallel-lens critical-path progress (prepare, parallel lenses, and
-  optional human disposition under homogeneous `rounds`, `turns`, `steps`,
-  or `lower-bound` units), historical medians computed from other completed
-  `pr-review` runs at run, review-phase, and per-lens levels, and audience
-  redaction.
-- Add trusted `@niwa-labs/ui` screens `mcode-stack.reviews` (Reviews detail
-  with P0–P3 verified findings, coverage gaps, and inline human disposition
-  controls, Prepare & Launch, and Roles tabs, plus PR context panel) and
-  `mcode-stack.pr`, and sync `scripts/check-boundaries.ts` and workspace
-  overrides with `@niwa-labs/surface`, `@niwa-labs/ui`,
-  `@niwa-labs/adapters`, `@niwa-labs/tui`, `@niwa-labs/client/lite`, and
-  recent plugin packages, replacing `@niwa-labs/cockpit-sdk`.
+- Add `mcode-stack.reviews` surface slice with parallel-lens critical-path
+  progress and historical medians for Jiachen pull request reviews.
+- Add trusted `@niwa-labs/ui` review and PR context screens and sync workspace
+  boundary checks and overrides with recent Niwa and plugin packages.
 
 ## 0.2.0 — 2026-12-10
 
