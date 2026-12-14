@@ -22,6 +22,7 @@
       "version": "0.3.0",
       "dependencies": {
         "@niwa-labs/core": "*",
+        "@niwa-labs/harness": "*",
         "@niwa-labs/plugin": "*",
         "@niwa-labs/script": "*",
         "@niwa-labs/surface": "*",
@@ -81,6 +82,8 @@
   },
   "packages": {
     "@niwa-labs/core": ["@niwa-labs/core@link:../niwa/packages/core", {}],
+
+    "@niwa-labs/harness": ["@niwa-labs/harness@link:../niwa/packages/harness", {}],
 
     "@niwa-labs/history": ["@niwa-labs/history@link:../niwa/packages/history", {}],
 

@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@niwa-labs/core": "*",
+    "@niwa-labs/harness": "*",
     "@niwa-labs/plugin": "*",
     "@niwa-labs/script": "*",
     "@niwa-labs/surface": "*",

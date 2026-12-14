@@ -14,7 +14,8 @@ import { ReviewEnvironment, ReviewRoles } from "./roles.ts";
 import { createMcodeStackSurface } from "./surface.ts";
 
 export { ReviewInput, ReviewResult } from "./contracts.ts";
-export { Lens, ReviewRoles } from "./roles.ts";
+export { Lens, ReviewRoles, Seat } from "./roles.ts";
+export type { SeatInput } from "./roles.ts";
 export { createMcodeStackSurface, mcodeStackUiModule } from "./surface.ts";
 export type {
   McodeReviewRevisions,
