@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 — 2026-12-14
 
 - Add `mcode-stack.reviews` surface slice with parallel-lens critical-path
   progress and historical medians for Jiachen pull request reviews.
