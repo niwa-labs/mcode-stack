@@ -12,6 +12,8 @@
         "@niwa-labs/pstack": "*",
         "@niwa-labs/testing": "*",
         "@types/bun": "^1.4.4",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
         "typescript": "~5.9.3",
       },
     },
@@ -22,17 +24,28 @@
         "@niwa-labs/core": "*",
         "@niwa-labs/plugin": "*",
         "@niwa-labs/script": "*",
+        "@niwa-labs/surface": "*",
+        "@niwa-labs/ui": "*",
+        "@niwa-labs/ui-kit": "*",
         "zod": "^4.6.7",
       },
       "devDependencies": {
         "@niwa-labs/testing": "*",
         "@niwa-labs/upstream-map": "*",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+      },
+      "peerDependencies": {
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
       },
     },
   },
   "overrides": {
+    "@niwa-labs/adapters": "link:../niwa/packages/adapters",
     "@niwa-labs/client": "link:../niwa/packages/client",
-    "@niwa-labs/cockpit-sdk": "link:../niwa/packages/cockpit-sdk",
     "@niwa-labs/core": "link:../niwa/packages/core",
     "@niwa-labs/digest": "link:../niwa/packages/digest",
     "@niwa-labs/evidence": "link:../plugins/packages/evidence",
@@ -54,9 +67,12 @@
     "@niwa-labs/sandbox": "link:../niwa/packages/sandbox",
     "@niwa-labs/script": "link:../niwa/packages/script",
     "@niwa-labs/sessions": "link:../niwa/packages/sessions",
+    "@niwa-labs/surface": "link:../niwa/packages/surface",
     "@niwa-labs/tasks": "link:../niwa/packages/tasks",
     "@niwa-labs/testing": "link:../niwa/packages/testing",
     "@niwa-labs/timer": "link:../niwa/packages/timer",
+    "@niwa-labs/tui": "link:../niwa/packages/tui",
+    "@niwa-labs/ui": "link:../niwa/packages/ui",
     "@niwa-labs/ui-kit": "link:../niwa/packages/ui-kit",
     "@niwa-labs/upstream-map": "link:../niwa/packages/upstream-map",
     "@niwa-labs/watch": "link:../plugins/packages/watch",
@@ -77,7 +93,13 @@
 
     "@niwa-labs/script": ["@niwa-labs/script@link:../niwa/packages/script", {}],
 
+    "@niwa-labs/surface": ["@niwa-labs/surface@link:../niwa/packages/surface", {}],
+
     "@niwa-labs/testing": ["@niwa-labs/testing@link:../niwa/packages/testing", {}],
+
+    "@niwa-labs/ui": ["@niwa-labs/ui@link:../niwa/packages/ui", {}],
+
+    "@niwa-labs/ui-kit": ["@niwa-labs/ui-kit@link:../niwa/packages/ui-kit", {}],
 
     "@niwa-labs/upstream-map": ["@niwa-labs/upstream-map@link:../niwa/packages/upstream-map", {}],
 
@@ -85,7 +107,19 @@
 
     "@types/node": ["@types/node@26.6.6", "", { "dependencies": { "undici-types": "~8.9.0" } }, "sha512-MzQj+8Kx3XI40OmUAE6Qoh58ZMNstNNMwn2nfd3qWsfe7nDNSqJNzes4njhz6AHwrSHOffSLwXU6yb474Q4aog=="],
 
+    "@types/react": ["@types/react@19.3.3", "", { "dependencies": { "csstype": "^3.2.2" } }, "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog=="],
+
+    "@types/react-dom": ["@types/react-dom@19.3.0", "", { "peerDependencies": { "@types/react": "^19.3.0" } }, "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q=="],
+
     "bun-types": ["bun-types@1.4.5", "", { "dependencies": { "@types/node": "*", "undici-types": "*" } }, "sha512-ECHn+9dhL3wv0G6u0+7dQvrnaimXiRDxxerYBmhTaLyJEEuvTPWk2Fye3XIf5Y++JIIiHKfQw4Z7V5D8KuiXbg=="],
+
+    "csstype": ["csstype@3.2.4", "", {}, "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="],
+
+    "react": ["react@19.3.1", "", {}, "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="],
+
+    "react-dom": ["react-dom@19.3.1", "", { "dependencies": { "scheduler": "^0.28.0" }, "peerDependencies": { "react": "^19.3.1" } }, "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ=="],
+
+    "scheduler": ["scheduler@0.28.0", "", {}, "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="],
 
     "typescript": ["typescript@5.9.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-jl1vZzPDinLr9eUt3J/t7V6FgNEw9QjvBPdysz9KfQDD41fQrC2Y4vKQdiaUpFT4bXlb1RHhLpp8wtm6M5TgSw=="],
 

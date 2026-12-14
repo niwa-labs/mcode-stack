@@ -5,14 +5,25 @@ import { fileURLToPath } from "node:url";
 import { action, actionRef } from "@niwa-labs/core";
 import { BUILTIN_WORKFLOW, plugin } from "@niwa-labs/plugin";
 import type { Plugin } from "@niwa-labs/plugin";
+import { GLANCE_SLICE, SURFACE_SOURCE, UI_MODULE } from "@niwa-labs/surface/contract";
 import { z } from "zod";
 
 import { PrepareInput, PrepareResult, ReadInput, ReadResult } from "./contracts.ts";
 import { prepare, readContext } from "./review-git.ts";
 import { ReviewEnvironment, ReviewRoles } from "./roles.ts";
+import { createMcodeStackSurface } from "./surface.ts";
 
 export { ReviewInput, ReviewResult } from "./contracts.ts";
 export { Lens, ReviewRoles } from "./roles.ts";
+export { createMcodeStackSurface, mcodeStackUiModule } from "./surface.ts";
+export type {
+  McodeReviewRevisions,
+  McodeReviewRow,
+  McodeReviewSafeRow,
+  McodeStackSurfaces,
+  ReviewTier,
+  ReviewVerdict,
+} from "./surface.ts";
 
 /** Public identity used by Niwa's workflow catalog. */
 export const PR_REVIEW = { plugin: "mcode-stack", name: "pr-review" } as const;
@@ -77,5 +88,9 @@ export function mcodeStack(options: McodeStackOptions): Plugin {
       description: "Review a local Git pull request with Jiachen's lenses",
       file: fileURLToPath(new URL("./workflows/pr-review.ts", import.meta.url)),
     });
+    const surface = createMcodeStackSurface();
+    api.offer(SURFACE_SOURCE, surface.source);
+    for (const slice of surface.slices) api.offer(GLANCE_SLICE, slice);
+    api.offer(UI_MODULE, surface.uiModule);
   }, { summary: "Local Git PR review patches and context" });
 }
