@@ -1,6 +1,8 @@
 import { history } from "@niwa-labs/history";
+import { BUILTIN_WORKFLOW } from "@niwa-labs/plugin";
+import type { BuiltinWorkflow } from "@niwa-labs/plugin";
 import { createNiwa, git, workflow } from "@niwa-labs/testing";
-import { addressingOf, pstack } from "@niwa-labs/pstack";
+import { addressingOf, pstack, SUITE_BUILTIN } from "@niwa-labs/pstack";
 import { boxRules, proc } from "@niwa-labs/proc";
 
 import { mcodeStack } from "@niwa-labs/mcode-stack";
@@ -16,13 +18,26 @@ export const pstackRoles = {
 /** Both libraries are installed before the same workflow plugin. */
 export function makeHost(home: string, stack: readonly Parameters<ReturnType<typeof createNiwa>["use"]>[number][], roles: ReviewRoles, harnesses: string[]) {
   const host = createNiwa({ home });
+  const pstackPlugins = pstack({ bind: addressingOf(stack), forge: { servers: [] }, roles: pstackRoles });
+  const pstackPlugin = pstackPlugins.find(({ name }) => name === "pstack");
+  if (pstackPlugin === undefined) throw new Error("expected the Pstack plugin");
+  // The coexistence check uses the real suite and roles. The other playbooks
+  // would each run through registration and TypeScript checking on every host.
+  const setup = pstackPlugin.setup;
+  pstackPlugin.setup = (api) => setup({
+    ...api,
+    offer(key, value) {
+      if (key.name === BUILTIN_WORKFLOW.name && (value as BuiltinWorkflow).name !== SUITE_BUILTIN.name) return;
+      return api.offer(key, value);
+    },
+  });
   host.use(
     ...stack,
     git({ cleanup: false }),
     proc(),
     boxRules(),
     history({ harnesses: [] }),
-    ...pstack({ bind: addressingOf(stack), forge: { servers: [] }, roles: pstackRoles }),
+    ...pstackPlugins,
     mcodeStack({ roles }),
     workflow({ harnesses }),
   );

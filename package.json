@@ -15,6 +15,7 @@
     "@niwa-labs/core": "*",
     "@niwa-labs/history": "*",
     "@niwa-labs/mcode-stack": "workspace:*",
+    "@niwa-labs/plugin": "*",
     "@niwa-labs/proc": "*",
     "@niwa-labs/pstack": "*",
     "@niwa-labs/testing": "*",

@@ -41,7 +41,10 @@ function scripted(id: string, respond: Respond, niwaOnly = true, requiresFirstTu
     if (requiresFirstTurn && !opts.prompt.sections.some(({ tier, text }) => tier === "volatile" && text.length > 0)) {
       throw new Error("this binding is named on its first turn");
     }
-    return await start(opts);
+    const started = await start(opts);
+    if (!requiresFirstTurn) return started;
+    // The scripted Claude binding accepts its readiness prompt as turn one.
+    return { ...started, first: { status: "started", turn: 1, at: Date.now() } };
   };
   harness.control.ask = async (session, opts) => {
     // The underlying test control shares its fixed answer, but each simulated conversation
