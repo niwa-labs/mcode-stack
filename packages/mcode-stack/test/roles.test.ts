@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { actionName } from "@niwa-labs/core";
-import { createNiwa, plugin, tempHome } from "@niwa-labs/testing";
+import { actionName } from "@niwa-labs/niwa/core";
+import { createNiwa, plugin, tempHome } from "@niwa-labs/niwa/testing";
 
 import { mcodeStack } from "../src/index.ts";
 import { ReviewEnvironment, ReviewRoles, Seat } from "../src/roles.ts";

@@ -1,4 +1,4 @@
-import type { ScriptApi, ScriptClient } from "@niwa-labs/script";
+import type { ScriptApi, ScriptClient } from "@niwa-labs/niwa/script";
 import { z } from "zod";
 import type { z as Zod } from "zod";
 

@@ -1,5 +1,5 @@
-import { withBlocks } from "@niwa-labs/harness/options";
-import type { ScriptHarnessBlocks } from "@niwa-labs/script";
+import { withBlocks } from "@niwa-labs/niwa/harness/options";
+import type { ScriptHarnessBlocks } from "@niwa-labs/niwa/script";
 import { z } from "zod";
 
 export const Lens = z.enum(["general", "behavior", "contracts", "security", "cross-feature", "duplication"]);

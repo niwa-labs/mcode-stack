@@ -1,6 +1,6 @@
 # mcode-stack
 
-`@niwa-labs/mcode-stack` provides the Jiachen pull-request review workflow.
+`@niwa-labs/niwa-mcode-stack` provides the Jiachen pull-request review workflow.
 
 ## Layout
 
@@ -43,20 +43,10 @@ the same way.
 
 ## Linking the other niwa repositories
 
-Check out the repositories side by side:
-
-```text
-niwa-labs/
-  niwa/  plugins/  rin/  pstack/  mcode-stack/
-```
-
-The root `package.json` has an `overrides` entry for every `@niwa-labs/*` package
-that lives in another repository, including the whole dependency closure, of the
-form `"@niwa-labs/core": "link:../niwa/packages/core"`. `bun install` turns each one
-into a symlink to the sibling checkout, so edits there are live and nothing is
-fetched from the registry. Install in order: `niwa`, then `plugins`, then `rin`
-or `pstack`, then `mcode-stack`. When a package gains a dependency from another repository, add an
-override for it and for every `@niwa-labs/*` package it depends on.
+`main` uses published npm packages and must never keep `link:` overrides in
+`package.json`. For local cross-repo development against sibling `../niwa`,
+`../plugins`, and `../pstack` checkouts, run `bun run dev:link` before
+`bun install`, and run `bun run dev:unlink` before committing.
 
 ## Commits
 

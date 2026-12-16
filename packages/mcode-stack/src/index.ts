@@ -2,10 +2,10 @@ import { mkdirSync, readdirSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { action, actionRef } from "@niwa-labs/core";
-import { BUILTIN_WORKFLOW, plugin } from "@niwa-labs/plugin";
-import type { Plugin } from "@niwa-labs/plugin";
-import { GLANCE_SLICE, SURFACE_SOURCE, UI_MODULE } from "@niwa-labs/surface/contract";
+import { action, actionRef } from "@niwa-labs/niwa/core";
+import { BUILTIN_WORKFLOW, plugin } from "@niwa-labs/niwa/plugin";
+import type { Plugin } from "@niwa-labs/niwa/plugin";
+import { GLANCE_SLICE, SURFACE_SOURCE, UI_MODULE } from "@niwa-labs/niwa/surface/contract";
 import { z } from "zod";
 
 import { PrepareInput, PrepareResult, ReadInput, ReadResult } from "./contracts.ts";

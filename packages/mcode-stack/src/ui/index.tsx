@@ -1,6 +1,6 @@
-/** UI module entry for `@niwa-labs/mcode-stack`. */
+/** UI module entry for `@niwa-labs/niwa-mcode-stack`. */
 
-import type { UiModuleBundle } from "@niwa-labs/ui";
+import type { UiModuleBundle } from "@niwa-labs/niwa/ui";
 
 import { McodePrSectionScreen } from "./pr-section.tsx";
 import { McodeReviewsScreen } from "./reviews.tsx";

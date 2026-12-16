@@ -3,8 +3,8 @@
  */
 
 import { useState, type ReactElement } from "react";
-import { target, useNavigation, type NiwaClient } from "@niwa-labs/ui";
-import { Alert, Badge, Button, Card, CopyValue, Input, Spinner } from "@niwa-labs/ui-kit";
+import { target, useNavigation, type NiwaClient } from "@niwa-labs/niwa/ui";
+import { Alert, Badge, Button, Card, CopyValue, Input, Spinner } from "@niwa-labs/niwa/ui-kit";
 
 import {
   errorText,

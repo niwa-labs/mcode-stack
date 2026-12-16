@@ -1,5 +1,5 @@
 /**
- * Surface source, glance slice, and UI module manifest for `@niwa-labs/mcode-stack`.
+ * Surface source, glance slice, and UI module manifest for `@niwa-labs/niwa-mcode-stack`.
  *
  * Pure server module (zero React or browser UI imports):
  * - `mcode-stack.reviews`: projects Jiachen `pr-review` workflow runs (`workflow.run.*`
@@ -14,7 +14,7 @@
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 
-import type { JournalReader, RecordTypeName, Seq, StoredRecord } from "@niwa-labs/core";
+import type { JournalReader, RecordTypeName, Seq, StoredRecord } from "@niwa-labs/niwa/core";
 import {
   boundProgressTree,
   computeKimiCpm,
@@ -41,7 +41,7 @@ import {
   type SliceSpec,
   type Source,
   type UiModule,
-} from "@niwa-labs/surface/contract";
+} from "@niwa-labs/niwa/surface/contract";
 
 import { ReviewResult } from "./contracts.ts";
 import { Lens } from "./roles.ts";
@@ -1465,7 +1465,7 @@ export function createMcodeStackSurface(): McodeStackSurfaces {
   };
 }
 
-/** Static `UiModule` manifest for `@niwa-labs/mcode-stack`. */
+/** Static `UiModule` manifest for `@niwa-labs/niwa-mcode-stack`. */
 export function mcodeStackUiModule(): UiModule {
   return defineUiModule({
     id: "mcode-stack",

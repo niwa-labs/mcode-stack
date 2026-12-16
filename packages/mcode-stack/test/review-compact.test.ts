@@ -3,7 +3,7 @@ import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { ValidationError } from "@niwa-labs/core";
+import { ValidationError } from "@niwa-labs/niwa/core";
 
 import { mcodeStack } from "../src/index.ts";
 import { PrepareInput, PrepareResult, ReadInput, ReadResult } from "../src/contracts.ts";

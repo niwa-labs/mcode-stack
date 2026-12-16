@@ -1,36 +1,58 @@
 {
-  "name": "@niwa-labs/mcode-stack",
-  "version": "0.3.0",
-  "private": true,
+  "name": "@niwa-labs/niwa-mcode-stack",
+  "version": "0.4.0",
+  "description": "Jiachen static pull-request review workflow library for Niwa",
   "license": "MIT",
   "type": "module",
+  "homepage": "https://niwa.sh",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/niwa-labs/mcode-stack.git",
+    "directory": "packages/mcode-stack"
+  },
+  "bugs": {
+    "url": "https://github.com/niwa-labs/mcode-stack/issues"
+  },
+  "engines": {
+    "bun": ">=1.3.0"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "src",
+    "LICENSE",
+    "upstream/LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "upstream-map": "bun scripts/upstream-map.ts"
+  },
   "exports": {
     ".": "./src/index.ts",
     "./surface": "./src/surface.ts",
     "./ui": "./src/ui/index.tsx"
   },
-  "scripts": {
-    "upstream-map": "bun scripts/upstream-map.ts"
-  },
   "dependencies": {
-    "@niwa-labs/core": "*",
-    "@niwa-labs/harness": "*",
-    "@niwa-labs/plugin": "*",
-    "@niwa-labs/script": "*",
-    "@niwa-labs/surface": "*",
-    "@niwa-labs/ui": "*",
-    "@niwa-labs/ui-kit": "*",
     "zod": "^4.6.7"
   },
-  "devDependencies": {
-    "@niwa-labs/testing": "*",
-    "@niwa-labs/upstream-map": "*",
-    "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0",
+  "peerDependencies": {
+    "@niwa-labs/niwa": "^0.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
-  "peerDependencies": {
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@niwa-labs/niwa": "^0.10.0",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

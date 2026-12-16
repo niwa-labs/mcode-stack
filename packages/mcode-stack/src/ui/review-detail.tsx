@@ -4,7 +4,7 @@
  */
 
 import { useState, type ReactElement } from "react";
-import { target, useNavigation, type NiwaClient } from "@niwa-labs/ui";
+import { target, useNavigation, type NiwaClient } from "@niwa-labs/niwa/ui";
 import {
   Alert,
   Badge,
@@ -17,7 +17,7 @@ import {
   IdChip,
   PageSection,
   StateRing,
-} from "@niwa-labs/ui-kit";
+} from "@niwa-labs/niwa/ui-kit";
 
 import {
   errorText,

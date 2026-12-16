@@ -1,12 +1,12 @@
-import { history } from "@niwa-labs/history";
-import { BUILTIN_WORKFLOW } from "@niwa-labs/plugin";
-import type { BuiltinWorkflow } from "@niwa-labs/plugin";
-import { createNiwa, git, workflow } from "@niwa-labs/testing";
-import { addressingOf, pstack, SUITE_BUILTIN } from "@niwa-labs/pstack";
-import { boxRules, proc } from "@niwa-labs/proc";
+import { history } from "@niwa-labs/niwa/history";
+import { BUILTIN_WORKFLOW } from "@niwa-labs/niwa/plugin";
+import type { BuiltinWorkflow } from "@niwa-labs/niwa/plugin";
+import { createNiwa, git, workflow } from "@niwa-labs/niwa/testing";
+import { addressingOf, pstack, SUITE_BUILTIN } from "@niwa-labs/niwa-pstack";
+import { boxRules, proc } from "@niwa-labs/niwa/proc";
 
-import { mcodeStack } from "@niwa-labs/mcode-stack";
-import type { ReviewRoles } from "@niwa-labs/mcode-stack";
+import { mcodeStack } from "@niwa-labs/niwa-mcode-stack";
+import type { ReviewRoles } from "@niwa-labs/niwa-mcode-stack";
 
 export const pstackRoles = {
   lead: { harness: "pstack-lead" },

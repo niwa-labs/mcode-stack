@@ -2,8 +2,8 @@
  * Browser-safe data loaders and types for Jiachen PR review screens (`@niwa-labs/mcode-stack`).
  */
 
-import type { NiwaClient, ViewerSummary } from "@niwa-labs/ui";
-import type { WorkState } from "@niwa-labs/ui-kit";
+import type { NiwaClient, ViewerSummary } from "@niwa-labs/niwa/ui";
+import type { WorkState } from "@niwa-labs/niwa/ui-kit";
 
 import {
   PrepareResult,

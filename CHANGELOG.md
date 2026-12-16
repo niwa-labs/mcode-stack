@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0 — 2026-12-16
+
+- Rename the package to `@niwa-labs/niwa-mcode-stack` and migrate imports to
+  `@niwa-labs/niwa/*` and `@niwa-labs/niwa-pstack`.
+- Switch to an npm-backed lockfile with `dev:link` / `dev:unlink` for sibling
+  checkout development, add clean-room tarball packaging and verification
+  scripts, and add GitHub Actions OIDC trusted publishing.
+- Support typed harness option blocks on review seats and keep the Jiachen
+  integration fixture deterministic.
+
 ## 0.3.0 — 2026-12-14
 
 - Add `mcode-stack.reviews` surface slice with parallel-lens critical-path

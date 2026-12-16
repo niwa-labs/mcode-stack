@@ -11,7 +11,7 @@ import {
   hashCursorFilter,
   packPageWithinBytes,
   sliceFieldUtf8,
-} from "@niwa-labs/core";
+} from "@niwa-labs/niwa/core";
 
 import {
   Commit,

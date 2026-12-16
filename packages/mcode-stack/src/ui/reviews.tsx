@@ -10,7 +10,7 @@ import {
   useLive,
   useNavigation,
   type ScreenComponentProps,
-} from "@niwa-labs/ui";
+} from "@niwa-labs/niwa/ui";
 import {
   Alert,
   Badge,
@@ -26,7 +26,7 @@ import {
   TabsList,
   TabsTrigger,
   formatAgo,
-} from "@niwa-labs/ui-kit";
+} from "@niwa-labs/niwa/ui-kit";
 
 import {
   errorText,

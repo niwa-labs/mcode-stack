@@ -9,8 +9,8 @@ import {
   useNavigation,
   type NiwaClient,
   type ScreenComponentProps,
-} from "@niwa-labs/ui";
-import { Alert, Badge, Button, Card, EmptyState, IdChip, Spinner, StateRing } from "@niwa-labs/ui-kit";
+} from "@niwa-labs/niwa/ui";
+import { Alert, Badge, Button, Card, EmptyState, IdChip, Spinner, StateRing } from "@niwa-labs/niwa/ui-kit";
 
 import {
   errorText,

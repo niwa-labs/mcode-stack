@@ -4,10 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { actionName } from "@niwa-labs/core";
-import { PR_REVIEW, ReviewResult } from "@niwa-labs/mcode-stack";
-import type { ReviewInput } from "@niwa-labs/mcode-stack";
-import { baseStack, connectAsOwner, eventually, fakeHarness } from "@niwa-labs/testing";
+import { actionName } from "@niwa-labs/niwa/core";
+import { PR_REVIEW, ReviewResult } from "@niwa-labs/niwa-mcode-stack";
+import type { ReviewInput } from "@niwa-labs/niwa-mcode-stack";
+import { baseStack, connectAsOwner, eventually, fakeHarness } from "@niwa-labs/niwa/testing";
 
 import { makeHost, pstackRoles } from "./host.ts";
 

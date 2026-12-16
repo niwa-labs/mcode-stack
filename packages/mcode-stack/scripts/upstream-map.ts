@@ -1,7 +1,7 @@
 import { join } from "node:path";
 
-import { pathsIn } from "@niwa-labs/upstream-map";
-import { runUpstreamMapCli } from "@niwa-labs/upstream-map/cli";
+import { pathsIn } from "@niwa-labs/niwa/upstream-map";
+import { runUpstreamMapCli } from "@niwa-labs/niwa/upstream-map/cli";
 
 const STACK = "stacks/jiachen";
 const REVIEW = "skills/pr-review";

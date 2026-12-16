@@ -1,17 +1,21 @@
 # MCode Stack for Niwa
 
-`@niwa-labs/mcode-stack` is a local Niwa library. Its first workflow, `mcode-stack/pr-review`, runs Jiachen's static pull-request review on commits that are already present in a local Git checkout.
+`@niwa-labs/niwa-mcode-stack` provides Jiachen's static pull-request review workflow (`mcode-stack/pr-review`) on commits that are already present in a local Git checkout.
 
-## Install in a host
+Version 0.4.0 is the current release. The [changelog](CHANGELOG.md) lists every version from the first.
 
-Place `mcode-stack`, `niwa`, `plugins` and `pstack` next to each other for the local development setup. Run `bun install` in that order starting with `niwa`, then `plugins`, `pstack` and `mcode-stack`. The workspace resolves the Niwa dependencies through sibling links.
+## Install from npm
+
+```sh
+bun add @niwa-labs/niwa @niwa-labs/niwa-mcode-stack
+```
 
 The public entry exports `mcodeStack(options)`, the `PR_REVIEW` catalog identity, the `ReviewRoles`, `ReviewInput` and `ReviewResult` schemas and their TypeScript types, and the `Lens` names. Install the plugin before `workflow`, with the host's sessions and requests available. Include the configured harness ids in the host's session registry. For example, in a host that also loads pstack:
 
 ```ts
 import { defaultComposition } from "@niwa-labs/niwa";
-import { addressingOf, pstack } from "@niwa-labs/pstack";
-import { mcodeStack } from "@niwa-labs/mcode-stack";
+import { addressingOf, pstack } from "@niwa-labs/niwa-pstack";
+import { mcodeStack } from "@niwa-labs/niwa-mcode-stack";
 
 // Use the home, forge options, pstack roles and harness bindings of your host.
 // The example uses configured Pi installations named pi-review, pi-contracts and pi-verify.
@@ -71,9 +75,16 @@ Later Jiachen procedures include forge PR lookup and fetch, project profiles and
 
 Adapted from [MiniMax-AI/mcode-stack](https://github.com/MiniMax-AI/mcode-stack/tree/0db1b4fb3b6270e173080d87b72c28516b299ddd), copyright 2026 MiniMax Code, under the MIT license. The original license and source metadata are under [upstream](packages/mcode-stack/upstream/). New Niwa library code is MIT-licensed by Niwa Labs contributors.
 
+## Releases
+
+Tagging `v<version>` on `main` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which validates package boundaries, types, tests, upstream provenance mapping, secret scanning, clean-room tarball installation, publishes `@niwa-labs/niwa-mcode-stack` to npmjs.org via GitHub Actions OIDC trusted publishing, and creates the GitHub Release from `CHANGELOG.md`.
+
 ## Local checks
 
+To develop against sibling `../niwa`, `../plugins`, and `../pstack` checkouts before publishing, run `bun run dev:link` (and `bun run dev:unlink` before committing).
+
 ```sh
+bun install
 bun run typecheck
 bun test
 bun run check:boundaries
