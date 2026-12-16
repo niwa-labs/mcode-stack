@@ -101,6 +101,8 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Check package boundaries and TypeScript types
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: |
           bun run check:boundaries
           bun run typecheck
@@ -149,6 +151,8 @@ jobs:
           path: ${{ runner.temp }}/packages
 
       - name: Verify clean-room install from packed tarball(s)
+        env:
+          NODE_OPTIONS: --max-old-space-size=6144
         run: bun scripts/verify-release.ts "$RUNNER_TEMP/packages"
 
   publish:
