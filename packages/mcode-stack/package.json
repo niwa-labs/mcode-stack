@@ -7,11 +7,11 @@
   "homepage": "https://niwa.sh",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/niwa-labs/mcode-stack.git",
+    "url": "git+https://github.com/niwa-labs/niwa-mcode-stack.git",
     "directory": "packages/mcode-stack"
   },
   "bugs": {
-    "url": "https://github.com/niwa-labs/mcode-stack/issues"
+    "url": "https://github.com/niwa-labs/niwa-mcode-stack/issues"
   },
   "engines": {
     "bun": ">=1.3.0"
