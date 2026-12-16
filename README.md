@@ -2,7 +2,7 @@
 
 `@niwa-labs/niwa-mcode-stack` provides Jiachen's static pull-request review workflow (`mcode-stack/pr-review`) on commits that are already present in a local Git checkout.
 
-Version 0.4.0 is the current release. The [changelog](CHANGELOG.md) lists every version from the first.
+Version 0.4.1 is the current release. The [changelog](CHANGELOG.md) lists every version from the first.
 
 ## Install from npm
 

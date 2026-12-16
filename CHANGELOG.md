@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1 — 2026-12-16
+
+- Update repository metadata to `niwa-labs/niwa-mcode-stack` and update
+  workspace lockfile to `@niwa-labs/niwa` `0.10.2`.
+
 ## 0.4.0 — 2026-12-16
 
 - Rename the package to `@niwa-labs/niwa-mcode-stack` and migrate imports to
