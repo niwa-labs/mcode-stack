@@ -5,9 +5,9 @@
     "": {
       "name": "mcode-stack-workspace",
       "devDependencies": {
-        "@niwa-labs/niwa": "^0.10.2",
+        "@niwa-labs/niwa": "^0.10.6",
         "@niwa-labs/niwa-mcode-stack": "workspace:*",
-        "@niwa-labs/niwa-pstack": "^0.6.0",
+        "@niwa-labs/niwa-pstack": "^0.7.0",
         "@types/bun": "^1.4.4",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
@@ -16,19 +16,19 @@
     },
     "packages/mcode-stack": {
       "name": "@niwa-labs/niwa-mcode-stack",
-      "version": "0.4.1",
+      "version": "0.4.2",
       "dependencies": {
         "zod": "^4.6.7",
       },
       "devDependencies": {
-        "@niwa-labs/niwa": "^0.10.0",
+        "@niwa-labs/niwa": "^0.10.6",
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
       "peerDependencies": {
-        "@niwa-labs/niwa": "^0.10.0",
+        "@niwa-labs/niwa": "^0.10.6",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
       },
@@ -79,19 +79,19 @@
 
     "@modelcontextprotocol/sdk": ["@modelcontextprotocol/sdk@1.32.2", "", { "dependencies": { "@hono/node-server": "^1.19.9 || ^2.0.5", "ajv": "^8.17.1", "ajv-formats": "^3.0.1", "content-type": "^1.0.5", "cors": "^2.8.5", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.0", "express": "^5.2.1", "express-rate-limit": "^8.2.1", "hono": "^4.11.4", "jose": "^6.1.3", "json-schema-typed": "^8.0.2", "pkce-challenge": "^5.0.0", "raw-body": "^3.0.0", "zod": "^3.25 || ^4.0", "zod-to-json-schema": "^3.25.1" }, "peerDependencies": { "@cfworker/json-schema": "^4.1.1" }, "optionalPeers": ["@cfworker/json-schema"] }, "sha512-SWsVtH/0vULSQStoZ6xxH2K09Li8fXYTMC64ZeogCdpZ3XSi1eCPOByV1OpuJxuI3OcmHhosDWYyii07tpPsLw=="],
 
-    "@niwa-labs/niwa": ["@niwa-labs/niwa@0.10.2", "", { "dependencies": { "@anthropic-ai/claude-agent-sdk": "^0.3.325", "@anthropic-ai/sandbox-runtime": "^0.0.83", "@base-ui/react": "^1.9.0", "@modelcontextprotocol/sdk": "^1.32.2", "@pierre/diffs": "^1.6.4", "@streamdown/code": "^2.0.1", "@tanstack/react-virtual": "^3.14.26", "@types/bun": "^1.4.4", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "drizzle-orm": "^0.45.4", "lucide-react": "^1.77.0", "streamdown": "^2.8.0", "tailwind-merge": "^3.7.1", "typescript": "~5.9.3", "use-stick-to-bottom": "^1.1.6", "zod": "^4.6.7" }, "peerDependencies": { "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"], "bin": { "niwa": "bin/niwa.ts" } }, "sha512-7z2kzUDEnywOzmggJoxL97M70XwcXBOWTa3jq5fseG6lAbgcV9ATwWyAyRpJsaQ3XdXXSymVPw0g6dwW0oT7yw=="],
+    "@niwa-labs/niwa": ["@niwa-labs/niwa@0.10.6", "", { "dependencies": { "@anthropic-ai/claude-agent-sdk": "^0.3.325", "@anthropic-ai/sandbox-runtime": "^0.0.83", "@base-ui/react": "^1.9.0", "@modelcontextprotocol/sdk": "^1.32.2", "@pierre/diffs": "^1.6.4", "@streamdown/code": "^2.0.1", "@tanstack/react-virtual": "^3.14.26", "@types/bun": "^1.4.4", "class-variance-authority": "^0.7.1", "clsx": "^2.1.1", "drizzle-orm": "^0.45.4", "lucide-react": "^1.77.0", "streamdown": "^2.8.0", "tailwind-merge": "^3.7.1", "typescript": "~5.9.3", "use-stick-to-bottom": "^1.1.6", "zod": "^4.6.7" }, "peerDependencies": { "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"], "bin": { "niwa": "bin/niwa.ts" } }, "sha512-zLWlR6/DRJ+oXkR657nQHVAoPD+DWcYNTfMk4lj9JhBdb9KIVeu7E+1032f74iL+8FfJ1X/aqbrFNLgYKtmuoQ=="],
 
-    "@niwa-labs/niwa-evidence": ["@niwa-labs/niwa-evidence@0.6.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.0", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-ah9WmOXz/P3g8IU6tw9T1WZv/baTf7JVyhVFdS9+u2Ppe+e9Dn4QYomSTbz+XASm56uRiWjgz9VdJ9pc330qXg=="],
+    "@niwa-labs/niwa-evidence": ["@niwa-labs/niwa-evidence@0.7.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.6", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-hzxdSOk9ZQS9EJxHEXub0SxYMRGd/YUepSP8iWmjQJqjrazZQZ/7zcsBGRAsRg3Vwk9VZUqWz2+Hl0l45/DByQ=="],
 
-    "@niwa-labs/niwa-forge": ["@niwa-labs/niwa-forge@0.6.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.0", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-Y2UifSYpbYDZkS6Lw0JEK66OrljV/jyYvQ3PX80DdaOFxm4aGGJm16NG7WU/Qp4A8fjZTe7fptj89FQVI/g8LA=="],
+    "@niwa-labs/niwa-forge": ["@niwa-labs/niwa-forge@0.7.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.6", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-pvTTtbw9qWRgw03d8I9HCNot+YNDnq0x+wDaKfebROH7eq33sBVmVdOm4lI6oQkkjR57aDzJ0SMgniH7JlMSNg=="],
 
     "@niwa-labs/niwa-mcode-stack": ["@niwa-labs/niwa-mcode-stack@workspace:packages/mcode-stack"],
 
-    "@niwa-labs/niwa-plan": ["@niwa-labs/niwa-plan@0.6.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.0", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-25BaKC8caNlvhKGdNrsvqGGbzHJtQVJLsjBFf74ZNGU/kqDMenJgQ8xJ4XaOW4vXX48ejd+qjq6LOAiWmve7aw=="],
+    "@niwa-labs/niwa-plan": ["@niwa-labs/niwa-plan@0.7.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.6", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-nL9u22mmHgPD+v3lNQ577MSzIZRrKNmB54cILNZ9p70UzozuzwMA7ytx1GFIFUpCDdxITkY10HRVH0Qnq/8ghw=="],
 
-    "@niwa-labs/niwa-pstack": ["@niwa-labs/niwa-pstack@0.6.0", "", { "dependencies": { "@niwa-labs/niwa-evidence": "^0.6.0", "@niwa-labs/niwa-forge": "^0.6.0", "@niwa-labs/niwa-plan": "^0.6.0", "@niwa-labs/niwa-watch": "^0.6.0", "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.0", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-Tj1pciC2lxJ7Z+6Gqimb02wSCNQhRJQU1TKVVnK+496JBXsDQgdFwGQXZ9xRUWdVK1ese/kwFwQgcM9Qdx5bDg=="],
+    "@niwa-labs/niwa-pstack": ["@niwa-labs/niwa-pstack@0.7.0", "", { "dependencies": { "@niwa-labs/niwa-evidence": "^0.7.0", "@niwa-labs/niwa-forge": "^0.7.0", "@niwa-labs/niwa-plan": "^0.7.0", "@niwa-labs/niwa-watch": "^0.7.0", "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.6", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-+toTbKVWhdcVDYAnQkKTzq/RrLgWPxjth3nLOAzHA2dF5/Sf9WPawttweSvVOOfWCg22/jAYGoUjLJm5TPPA9w=="],
 
-    "@niwa-labs/niwa-watch": ["@niwa-labs/niwa-watch@0.6.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.0", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-4WwoRGMcjBJWU4qkqvSQP54IF0HUPTDxdKENWDPIeeZDFkQbFbe/hqtWhb0QJuag12HE2jHnJ2JYt7tk0BnZ0g=="],
+    "@niwa-labs/niwa-watch": ["@niwa-labs/niwa-watch@0.7.0", "", { "dependencies": { "zod": "^4.6.7" }, "peerDependencies": { "@niwa-labs/niwa": "^0.10.6", "drizzle-orm": "^0.45.4", "react": "^19.3.1", "react-dom": "^19.3.1" }, "optionalPeers": ["react", "react-dom"] }, "sha512-29Jr0EMK1ufHABLu2GyYGXtIEboje6g4QZLq86aVD+2OfvVjIblInaTjUBMv3CxnDj/ksotOoa4oy1AVauBjqQ=="],
 
     "@opentelemetry/api": ["@opentelemetry/api@1.10.0", "", {}, "sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ=="],
 

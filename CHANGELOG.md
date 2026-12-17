@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — 2026-12-17
+
+- Sync workspace boundary graph for `@niwa-labs/niwa-dev` and update
+  dependencies to `@niwa-labs/niwa` `^0.10.6` and `@niwa-labs/niwa-pstack`
+  `^0.7.0`.
+
 ## 0.4.1 — 2026-12-16
 
 - Update repository metadata to `niwa-labs/niwa-mcode-stack` and update

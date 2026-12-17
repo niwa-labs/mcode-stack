@@ -1,6 +1,6 @@
 {
   "name": "@niwa-labs/niwa-mcode-stack",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Jiachen static pull-request review workflow library for Niwa",
   "license": "MIT",
   "type": "module",
@@ -37,7 +37,7 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@niwa-labs/niwa": "^0.10.0",
+    "@niwa-labs/niwa": "^0.10.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
@@ -50,7 +50,7 @@
     }
   },
   "devDependencies": {
-    "@niwa-labs/niwa": "^0.10.0",
+    "@niwa-labs/niwa": "^0.10.6",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "react": "^19.3.1",
